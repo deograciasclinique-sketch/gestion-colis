@@ -1,0 +1,2 @@
+'use strict';
+const MARQUE={"id":"demovoyages","version":"1.6","code":7,"nom":"Démo Voyages","slogan":"Voyageurs et colis, chaque jour","logo":false,"couleur":"#17457a","accent":"#7ed957","tel":"+226 00 00 00 00","monnaie":"FCFA","indicatif":"226","agences":["Ouagadougou","Koudougou","Boromo"],"serveur":""};
