@@ -148,3 +148,12 @@ details{border-bottom:1px solid var(--line)}details:last-child{border:0}summary{
 .agence{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.agence:last-child{border:0}.agence>div{flex:1}.agence span{display:block;color:var(--soft)}
 @media(min-width:900px){main:is([data-v^=y],[data-v^=k])>*{max-width:760px}.b-haut p{font-size:40px}}
 .b-haut .b-a{padding-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== Mon voyage ===== */
+nav button{position:relative}.pastille{position:absolute;top:8px;left:calc(50% + 16px);width:12px;height:12px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
+.hero{display:block;width:100%;padding:0;border:0;text-align:left;font:inherit;color:inherit}.hero>span{display:block}.hero .b-haut strong{display:block;font:700 clamp(30px,9vw,42px)/1.08 var(--titre);padding-right:96px}.hero .b-haut .b-a{padding-right:0}.hero .b-haut .cap{display:block;margin-top:12px;font-size:17px}.hero .b-haut .tag{font-style:normal}
+.hero .b-bas{display:flex;align-items:center;gap:18px;padding:18px 20px 8px}.h-siege{flex:none}.h-siege small{display:block;color:var(--soft);font-size:14px}.h-siege b{font:700 52px/1 var(--titre);color:var(--brand);font-variant-numeric:tabular-nums}.h-siege .perdu{text-decoration:line-through;color:var(--soft)}.h-etat{font-size:18px;font-weight:600;line-height:1.3}.h-voir{padding:4px 20px 18px;color:var(--brand);font:600 18px var(--titre)}
+.neuf{background:#fdeccd;color:#6d4300}.neuf p{margin:6px 0 0;font-size:17px;font-weight:600}
+.points{display:flex;flex-wrap:wrap;gap:8px}.points i{width:24px;height:24px;border-radius:50%;border:3px solid var(--line)}.points i.on{background:var(--amber);border-color:var(--amber)}
+.notes{display:flex;gap:6px;margin:8px 0 14px}.notes button{flex:1;min-height:56px;border:0;background:none;font-size:40px;line-height:1;color:#c4cecf;padding:0}.notes .on,.etoiles{color:#9a5b00}
+.fil{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}.fil>div{background:#fff;border-radius:14px;padding:10px 14px;max-width:88%;align-self:flex-start}.fil .moi{align-self:flex-end;background:var(--brand-fond)}.card .fil>div{background:var(--bg)}.card .fil .moi{background:var(--brand-fond)}.fil small{color:var(--soft)}.fil p{margin:2px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}

@@ -73,7 +73,9 @@ const A=window.Android;
 const Native={
   print(title,html){(A||Web).print(title,html)},
   sms(tel,m){(A||Web).sms(tel,m)},
-  whatsapp(tel,m){(A||Web).whatsapp(intl(tel),m)},
+  whatsapp(tel,m){if(!digits(tel))return Native.partager(m);(A||Web).whatsapp(intl(tel),m)},
+  /* sans destinataire : la personne le choisit dans WhatsApp */
+  partager(m){A?A.whatsapp('',m):Web.partager(m)},
   call(tel){(A||Web).call(tel)},
   save(name,mime,text){(A||Web).save(name,mime,text)},
   buzz(){try{navigator.vibrate(80)}catch(e){}}

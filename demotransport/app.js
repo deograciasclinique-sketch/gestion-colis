@@ -21,14 +21,14 @@ const TABS={home:'Accueil',add:'Nouveau',scan:'Scanner',list:'Colis',menu:'Menu'
 const BUREAU={yJour:['Voyages','bus'],trip:['Départ véhicule','truck'],receive:['Réception','inbox'],report:['Rapports et caisse','rapport'],messages:['Messages','message']};
 function go(v,arg,reset){if(reset)stack=[];stack.push([v,arg]);return draw()}
 function back(){if($('#modal').innerHTML){closeModal();return true}if(stack.length>1){stack.pop();draw();return true}
-  if(stack.length&&stack[0][0][0]==='k'&&stack[0][0]!=='kVoyage'){go('kVoyage',null,true);return true}
+  if(stack.length&&stack[0][0][0]==='k'&&stack[0][0]!=='kBillets'){go('kBillets',null,true);return true}
   if(stack.length&&stack[0][0]!=='home'&&me){go('home',null,true);return true}return false}
 window.onNativeBack=()=>Ouverture.actif?(Ouverture.actif.retour(),'ok'):back()?'ok':'exit';
 window.nativeSaved=ok=>{if(ok){toast('Fichier enregistré');if(window.savingBackup){DB.saveCfg({...DB.cfg,lastBackup:Date.now()}).then(()=>stack.length&&stack[stack.length-1][0]==='home'&&draw())}}else toast('Fichier non enregistré',1);window.savingBackup=false};
 async function draw(){closeModal();const[v,arg]=stack[stack.length-1],r=await V[v](arg);
   $('#top').innerHTML=me||r.pro||r.cl?`${stack.length>1?'<button data-a="back" aria-label="Retour">‹ Retour</button>':`<span class="mini">${logoHTML()}</span>`}<h1>${esc(r.t||DB.cfg.company)}</h1>`:'';
   $('#main').innerHTML=v==='parcel'||v==='add'?'<div class="cols">'+r.h+'</div>':r.h;$('#main').scrollTop=0;document.body.classList.toggle('pc',Web.pc);$('#main').dataset.v=v;document.body.classList.toggle('session',!!me||!!r.cl);
-  $('#nav').innerHTML=r.cl?Object.entries(Client.onglets).map(([k,[t,i]])=>`<button data-a="tab" data-v="${k}" class="${stack[0][0]===k?'on':''}">${svg(i)}${t}</button>`).join(''):me?Object.keys(TABS).map(k=>`<button data-a="tab" data-v="${k}" class="${stack[0][0]===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k]}"/></svg>${TABS[k]}</button>`).join('')+(Web.pc?Object.entries(BUREAU).map(([k,[t,i]])=>`<button class="bureau${stack[0][0]===k?' on':''}" data-a="tab" data-v="${k}">${svg(i)}${t}</button>`).join('')+'<p class="touches">F2 nouveau colis<br>F3 rechercher<br>F4 réception<br>Échap retour</p>':''):'';
+  $('#nav').innerHTML=r.cl?Object.entries(Client.onglets).map(([k,[t,i]])=>`<button data-a="tab" data-v="${k}" class="${stack[0][0]===k?'on':''}">${svg(i)}${t}${k==='kBillets'&&Client.d.billets.some(b=>Client.nouvelles(b).length)?'<i class="pastille"></i>':''}</button>`).join(''):me?Object.keys(TABS).map(k=>`<button data-a="tab" data-v="${k}" class="${stack[0][0]===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k]}"/></svg>${TABS[k]}</button>`).join('')+(Web.pc?Object.entries(BUREAU).map(([k,[t,i]])=>`<button class="bureau${stack[0][0]===k?' on':''}" data-a="tab" data-v="${k}">${svg(i)}${t}</button>`).join('')+'<p class="touches">F2 nouveau colis<br>F3 rechercher<br>F4 réception<br>Échap retour</p>':''):'';
   if(r.after)r.after()}
 
 const ENTREE=()=>MARQUE.vendeur?B('Espace vendeur','goto','vendeur'):'';
@@ -95,7 +95,7 @@ const V={
 };
 function syncText(){const n=Sync.pending();return Sync.state?`Non synchronisé : ${Sync.state}`+(n?` ${n} modification(s) à envoyer.`:''):n?`${n} modification(s) à envoyer`:Sync.last?'Synchronisé à '+fdate(Sync.last).slice(-5):'Synchronisation en cours…'}
 /* Redessine seulement un écran de consultation, jamais une saisie. */
-function refresh(v,id){const[c,a]=stack[stack.length-1]||[];if(c!==v||(id&&a!==id)||$('#modal').innerHTML||/^(INPUT|SELECT)$/.test((document.activeElement||{}).tagName))return;const y=$('#main').scrollTop;draw().then(()=>$('#main').scrollTop=y)}
+function refresh(v,id){const[c,a]=stack[stack.length-1]||[];if(c!==v||(id&&a!==id)||$('#modal').innerHTML||/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName)||$$('#main textarea').some(x=>x.value))return;const y=$('#main').scrollTop;draw().then(()=>$('#main').scrollTop=y)}
 window.onSynced=ch=>{if(me){const m=DB.users.find(x=>x.id===me.id);if(m&&!m.active){ACT.logout();return toast('Votre accès a été bloqué.',1)}if(m&&m.role!==me.role){me=m;return go('home',null,true)}if(m)me=m}
   const s=$('#ss');if(s)s.textContent=syncText();if(ch&&me)['home','list','parcel','users'].forEach(v=>refresh(v))};
 const now5=()=>({ag:DB.cfg.myAgency,id:randHex(6)});

@@ -1,2 +1,2 @@
 'use strict';
-const MARQUE={"id":"demovoyages","version":"1.7","code":8,"demo":true,"nom":"Démo Voyages","slogan":"Voyageurs et colis, chaque jour","logo":false,"couleur":"#17457a","accent":"#7ed957","tel":"+226 00 00 00 00","monnaie":"FCFA","indicatif":"226","agences":["Ouagadougou","Koudougou","Boromo"],"serveur":""};
+const MARQUE={"id":"demovoyages","version":"1.8","code":9,"demo":true,"nom":"Démo Voyages","slogan":"Voyageurs et colis, chaque jour","logo":false,"couleur":"#17457a","accent":"#7ed957","tel":"+226 00 00 00 00","monnaie":"FCFA","indicatif":"226","agences":["Ouagadougou","Koudougou","Boromo"],"serveur":""};
