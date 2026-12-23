@@ -1,0 +1,13 @@
+'use strict';
+/* Démonstration sans serveur : les mêmes règles que le serveur, rangées sur ce seul appareil. */
+const Demo={d:null,lire(){if(!Demo.d)try{Demo.d=JSON.parse(localStorage['demo-'+MARQUE.id]||'null')}catch(e){}Demo.d=Demo.d||{v:null,r:{},seq:0};return Demo.d},garder(){localStorage['demo-'+MARQUE.id]=JSON.stringify(Demo.d)},
+  s:{voyage:()=>Demo.d.v,ecrire(v){Demo.d.v=JSON.parse(JSON.stringify(v))},resa:h=>Demo.d.r[h],depart:(l,j)=>Object.values(Demo.d.r).filter(r=>r.ligne===l&&r.jour===j&&r.etat==='ok'),num:n=>Object.values(Demo.d.r).some(r=>r.num===n),alea:()=>[...crypto.getRandomValues(new Uint8Array(6))].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join(''),
+    poser(r){Demo.d.r[r.h]={...r,seq:++Demo.d.seq}},expirer(t){for(const r of Object.values(Demo.d.r))if(r.etat==='ok'&&!r.paye&&r.exp&&r.exp<=t)Demo.s.poser({...r,etat:'expire'})}},
+  /* départs d'exemple, pour qu'un visiteur voie tout de suite l'application */
+  async semer(){if(Demo.lire().v)return;const k=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']),pub=b64(new Uint8Array(await crypto.subtle.exportKey('raw',k.publicKey))),priv=await crypto.subtle.exportKey('jwk',k.privateKey),[a,b,c]=MARQUE.agences,l=(de,ar,heure,prix)=>({id:randHex(4),de,a:ar,heure,jours:127,prix,places:50,actif:1});
+    if(Demo.d.v)return;Demo.d.cles={pub,priv};Voyage.M.regler(Demo.s,{infos:{nom:MARQUE.nom,tel:MARQUE.tel,couleur:MARQUE.couleur,accent:MARQUE.accent,monnaie:MARQUE.monnaie,decal:-new Date().getTimezoneOffset(),presentation:30,annulation:4,limite:2,horizon:30,annonce:'Démonstration : horaires et prix inventés.',pub,consignes:CONSIGNES,agences:[]},lignes:[l(a,b,'07:00',7000),l(a,b,'14:00',7000),l(a,b,'22:00',8000),l(b,a,'07:00',7000),l(b,a,'14:00',7000),l(a,c,'08:00',5000),l(c,a,'08:00',5000)]});Demo.garder()},
+  async appel(p,b){await Demo.semer();const h=b.k?hex(await sha256(b.k)):b.h,M=Voyage.M,s=Demo.s,t=Date.now(),n=p.split('/').pop();Demo.d=null;Demo.lire();let r;
+    if(p==='/v1/suivi'){for(const c of DB.parcels.values()){const x=await Suivi.public(c);if(x.t===b.t)return{d:x.d,maj:c.hist.length?c.hist[c.hist.length-1].t:c.created}}throw new Error('Colis introuvable.')}
+    if(n==='infos'){return{infos:Demo.d.v.infos,lignes:Demo.d.v.lignes.filter(l=>l.actif).map(l=>({de:l.de,a:l.a}))}}
+    if(n==='tout'){s.expirer(t);r={v:Demo.d.v,r:Object.values(Demo.d.r).filter(x=>x.seq>b.depuis).sort((x,y)=>x.seq-y.seq),seq:Demo.d.seq}}
+    else r=M[n==='vendre'?'reserver':n](s,{...b,h},t,p.startsWith('/v1/agence/'));Demo.garder();return JSON.parse(JSON.stringify(r))}};

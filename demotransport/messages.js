@@ -2,7 +2,8 @@
 /* Messages aux clients (dépôt, départ, arrivée, remise) et lien de suivi en ligne.
    Trois façons d'envoyer : la carte SIM de ce téléphone (Android), le serveur, ou à la main. */
 const ETAPES_MSG={enreg:'Dépôt du colis',route:'Départ du véhicule',arrive:'Arrivée à destination',livre:'Remise au destinataire'};
-const QUI={s:'Expéditeur',r:'Destinataire'};
+const QUI={s:'Expéditeur',r:'Destinataire',v:'Voyageur'};
+const ETAPES_MSG_AUTRES={},etapeMsg=s=>ETAPES_MSG[s]||ETAPES_MSG_AUTRES[s]||s;
 const ETATS={attente:'En attente',envoi:'Envoi…',envoye:'Envoyé',ouvert:'Ouvert',amain:'À envoyer',doute:'Non confirmé',echec:'Échec'};
 /* Alphabet des SMS : hors de lui, un SMS ne contient plus que 70 caractères au lieu de 160. */
 const smsNet=s=>String(s).replace(/[\u00a0\u202f]/g,' ').replace(/[’‘]/g,"'").replace(/[«»“”]/g,'"').replace(/[–—]/g,'-').replace(/→/g,'>').replace(/°/g,'o').replace(/œ/g,'oe').replace(/[^\x20-\x7eéèàùìòÉÇÑñäöüÄÖÜ\n]/g,c=>c.normalize('NFD').replace(/[^\x20-\x7e]/g,'')).replace(/[`^{}\\[\]~|]/g,'');
@@ -53,9 +54,9 @@ const Msg={liste:[],actif:false,credit:null,dernier:0,
     if(plusTard)Msg.minuterie=setTimeout(Msg.pomper,plusTard);Msg.vue()},
   async regler(c){c=typeof c==='number'?c:null;if(c===Msg.credit)return;Msg.credit=c;await DB.put([['kv','msgcredit',c===null?undefined:c]])},
   vue(){if(typeof me!=='undefined'&&me)['parcel','messages','home'].forEach(v=>refresh(v))},
-  ligne(x){const f=['echec','doute'].includes(x.e);return`<li><div><b>${ETAPES_MSG[x.s]}</b><span>${QUI[x.q]}${x.m?' · '+esc(x.m):''}</span></div>${x.e==='amain'||f?`<button class="mini-btn" data-a="msgOuvrir" data-v="${esc(x.i)}">Envoyer</button>`:`<i class="tag ${x.e==='envoye'||x.e==='ouvert'?'livre':''}" style="font-style:normal">${ETATS[x.e]}</i>`}</li>`},
+  ligne(x){const f=['echec','doute'].includes(x.e);return`<li><div><b>${etapeMsg(x.s)}</b><span>${QUI[x.q]}${x.m?' · '+esc(x.m):''}</span></div>${x.e==='amain'||f?`<button class="mini-btn" data-a="msgOuvrir" data-v="${esc(x.i)}">Envoyer</button>`:`<i class="tag ${x.e==='envoye'||x.e==='ouvert'?'livre':''}" style="font-style:normal">${ETATS[x.e]}</i>`}</li>`},
   carte(id){const l=Msg.de(id);return l.length?`<div class="card"><h2>Messages aux clients</h2><ul class="msgs">${l.map(Msg.ligne).join('')}</ul></div>`:''},
-  feuille(l){if(!l.length)return;const p=DB.parcels.get(l[0].p);sheet(`<h2>Prévenir les clients</h2>${l.map(x=>`<p class="msg-qui"><b>${QUI[x.q]}</b> ${esc(p[x.q+'name'])}</p><div class="row">${B('WhatsApp','msgWa',x.i,'p')}${Web.pc?'':B('SMS','msgSms',x.i)}</div>`).join('')}${B('Terminé','close')}`)},
+  feuille(l){if(!l.length)return;const p=DB.parcels.get(l[0].p);sheet(`<h2>Prévenir les clients</h2>${l.map(x=>`<p class="msg-qui"><b>${QUI[x.q]}</b> ${esc(x.nom||p[x.q+'name'])}</p><div class="row">${B('WhatsApp','msgWa',x.i,'p')}${Web.pc?'':B('SMS','msgSms',x.i)}</div>`).join('')}${B('Terminé','close')}`)},
   async partir(i,par){const x=Msg.liste.find(m=>m.i===i);if(!x)return;if(par==='wa')need(/^\s*(\+|00)/.test(x.tel)||DB.cfg.cc,'Ajoutez l’indicatif pays dans les paramètres.');
     x.e='ouvert';x.m='';x.t=Date.now();await Msg.garder();par==='wa'?Native.whatsapp(x.tel,x.x):Native.sms(x.tel,x.x)}
 };

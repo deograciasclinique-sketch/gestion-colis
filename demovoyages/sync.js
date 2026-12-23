@@ -13,7 +13,7 @@ function mergeParcel(a,b){if(!a)return b;if(!b)return a;
   const v=[a.vehicle,b.vehicle].filter(Boolean).sort().pop();if(v)o.vehicle=v;
   const d=[a.delivery,b.delivery].filter(Boolean).sort((x,y)=>x.t-y.t||(stable(x)<stable(y)?-1:1))[0];if(d)o.delivery=d;
   return o}
-const SHARED=['company','tel','currency','cc','agencies','terms','rev','msg'];
+const SHARED=['company','tel','currency','cc','agencies','terms','rev','msg','voy'];
 const shared=c=>Object.fromEntries(SHARED.map(k=>[k,c[k]??(k==='rev'?0:'')]));
 
 const Sync={map:new Map(),cursor:0,epoch:'',running:null,again:false,state:'',last:0,timer:0,gen:0,

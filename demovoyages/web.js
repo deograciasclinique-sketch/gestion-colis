@@ -3,8 +3,10 @@
 const Web=(()=>{
   const apk=!!window.Android,ua=navigator.userAgent,iOS=/iP(hone|ad|od)/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
   const installee=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  /* un voyageur venu par un lien garde ses billets dans son navigateur, sans être obligé d'installer */
+  const dejaClient=()=>{try{return !!localStorage['client-'+MARQUE.id]}catch(e){return false}};
   const dejaPC=()=>{try{return localStorage.navigateur==='1'}catch(e){return true}};
-  const W={iOS,base:apk||!MARQUE.id?'colis':'colis-'+MARQUE.id,pc:!apk&&!iOS&&!android,page:!apk&&!installee&&!!MARQUE.id&&!MARQUE.pc&&(iOS||android||!dejaPC())};
+  const W={iOS,navigateur:!apk&&!installee&&!MARQUE.pc,base:apk||!MARQUE.id?'colis':'colis-'+MARQUE.id,pc:!apk&&!iOS&&!android,page:!apk&&!installee&&!!MARQUE.id&&!MARQUE.pc&&!/^#(v$|[bc]=)/.test(location.hash)&&!dejaClient()&&(iOS||android||!dejaPC())};
   const ouvrir=u=>{location.href=u};
   /* Le document est imprimé depuis la page elle-même : sur iPhone, une fenêtre à part est bloquée. */
   W.print=async(titre,html)=>{const d=new DOMParser().parseFromString(html,'text/html');let css=[...d.querySelectorAll('style')].map(s=>s.textContent).join(''),format='';
