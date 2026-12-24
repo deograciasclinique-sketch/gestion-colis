@@ -5,6 +5,7 @@
 class Refus extends Error{constructor(c,m){super(m);this.s=c}}
 const non=(c,m)=>{throw new Refus(c,m)},txt=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'',ent=(v,a,b)=>Number.isSafeInteger(v)&&v>=a&&v<=b;
 const JOUR=/^20\d\d-[01]\d-[0-3]\d$/,HEURE=/^([01]\d|2[0-3]):[0-5]\d$/,ID=/^[0-9a-f]{8}$/;
+const MOTIFS=['retard','conduite','accueil','bagage','colis','place','argent','confort','autre'];
 const vide=()=>({infos:null,lignes:[],modifs:{}});
 /* Le jour et l'heure sont ceux de la société, quel que soit le réglage du téléphone. */
 const instant=(v,jour,heure)=>Date.parse(jour+'T'+heure+':00Z')-v.infos.decal*6e4;
@@ -56,8 +57,26 @@ const M={
   /* fidélité : N voyages faits, vérifiés ici, offrent une place */
   offrir(s,b,t){s.expirer(t);const v=s.voyage(),r=s.resa(b.h),N=v&&v.infos&&v.infos.fidelite;if(!r)non(404,'Billet introuvable.');if(r.offert)return M.vue(s,v,r,t);if(!N)non(409,'La carte de fidélité n’est pas ouverte.');if(r.etat!=='ok'||r.paye)non(409,'Ce billet ne peut pas être offert.');if(r.n!==1)non(409,'La place offerte vaut pour un billet d’une seule place.');
     const l=[...new Set(Array.isArray(b.faits)?b.faits:[])].map(h=>s.resa(h)).filter(x=>x&&x.monte&&x.paye&&!x.offert&&!x.fid);if(l.length<N)non(409,`Il faut ${N} voyages faits avec nous.`);for(const x of l.slice(0,N))s.poser({...x,fid:1});s.poser({...note(r,t,'offert'),paye:1,offert:1,exp:0});return M.vue(s,v,s.resa(b.h),t)},
+  /* --- plaintes et avis sur la société. Rangement : plainte(h), poserPlainte(r), numPlainte(n), notes() --- */
+  plaindre(s,b,t){const v=s.voyage();if(!v||!v.infos)non(404,'Le service n’est pas encore ouvert.');const deja=s.plainte(b.h);if(deja)return M.vuePlainte(deja);
+    if(!['plainte','avis','idee'].includes(b.genre)||(b.genre==='plainte')!==MOTIFS.includes(b.motif)||!ent(b.note||0,0,5))non(400,'Plainte invalide.');for(const k of ['d','c','x'])if(typeof b[k]!=='string'||!b[k]||b[k].length>8000)non(400,'Plainte invalide.');if(b.ph&&(typeof b.ph!=='string'||b.ph.length>400000))non(400,'La photo est trop lourde.');
+    let num;do num=(b.genre==='plainte'?'P':'A')+'-'+s.alea().slice(0,5);while(s.numPlainte(num));const r={h:b.h,num,genre:b.genre,motif:b.motif||'',agence:txt(b.agence,30),note:b.genre==='plainte'?0:b.note||0,etat:'recue',ok:0,d:b.d,c:b.c,ph:b.ph||'',m:[[t,0,'message',0,b.x]],j:[[t,'recue']],cree:t};s.poserPlainte(r);return M.vuePlainte(r)},
+  vuePlainte:({h,d,ph,seq,...r})=>({...r,ph:ph?1:0}),
+  plainte(s,b){const r=s.plainte(b.h);if(!r)non(404,'Plainte introuvable.');return M.vuePlainte(r)},
+  /* le client écrit encore : une plainte réglée est rouverte */
+  plainteDire(s,b,t){const r=s.plainte(b.h);if(!r)non(404,'Plainte introuvable.');if(typeof b.x!=='string'||!b.x||b.x.length>8000)non(400,'Message invalide.');if(r.m.filter(x=>!x[1]&&x[0]>t-864e5).length>=8)non(429,'Vous avez déjà envoyé plusieurs messages aujourd’hui. Appelez l’agence.');if(r.m.length>=60)non(409,'Cette conversation est pleine : déposez une nouvelle plainte.');
+    const re=r.genre==='plainte'&&r.etat==='resolue',x={...r,m:[...r.m,[t,0,'message',0,b.x]],...(re?{etat:'encours',ok:0,j:[...r.j,[t,'rouverte']]}:{})};s.poserPlainte(x);return M.vuePlainte(x)},
+  plainteFin(s,b,t){const r=s.plainte(b.h);if(!r)non(404,'Plainte introuvable.');if(r.genre!=='plainte'||r.etat!=='resolue')non(409,'Cette plainte n’est pas encore réglée.');if(r.ok)return M.vuePlainte(r);const x={...r,ok:1,j:[...r.j,[t,'confirmee']]};s.poserPlainte(x);return M.vuePlainte(x)},
+  /* société : répondre, puis noter comme réglée. Rien ne s'efface. */
+  traiter(s,b,t){const r=s.plainte(b.h);if(!r)non(404,'Plainte introuvable.');const x={...r},q=r.genre==='plainte';
+    if(b.a==='repondre'){if(typeof b.x!=='string'||!b.x||b.x.length>8000)non(400,'Message invalide.');if(r.m.length>=80)non(409,'Cette conversation est pleine : appelez le client.');x.m=[...r.m,[t,1,'reponse',0,b.x]];if(q&&r.etat==='recue'){x.etat='encours';x.j=[...r.j,[t,'encours']]}}
+    else if(b.a==='regler'){if(r.etat==='resolue')return{};if(q&&!r.m[r.m.length-1][1])non(409,'Répondez d’abord au client, puis marquez la plainte comme réglée.');x.etat='resolue';x.j=[...r.j,[t,'resolue']]}
+    else non(400,'Action inconnue.');s.poserPlainte(x);return{}},
+  plaintePhoto(s,b){const r=s.plainte(b.h);if(!r||!r.ph)non(404,'Photo introuvable.');return{ph:r.ph}},
+  /* moyenne calculée ici, sur les seuls voyages faits : la société ne peut pas la changer */
+  moyenne(s){const l=s.notes();return{n:l.length,moy:l.length?l.reduce((a,b)=>a+b,0)/l.length:0}},
   /* nouvelles pour la notification du téléphone, sans aucun nom */
-  veille(s,h,depuis,t){s.expirer(t);const v=s.voyage(),r=s.resa(h);if(!r||!v)return[];const x=M.vue(s,v,r,t);if(!x.t)return[];const q=x.jour.slice(8)+'/'+x.jour.slice(5,7),o=`${x.de} - ${x.a}, ${q} à ${x.heure}`,hh=z=>new Date(z+v.infos.decal*6e4).toISOString().slice(11,16);
+  veille(s,h,depuis,t){s.expirer(t);const v=s.voyage(),r=s.resa(h);if(!r&&v&&s.plainte){const p=s.plainte(h);if(p)return[...p.m.filter(m=>m[1]).map(m=>[m[0],`La compagnie a répondu : ${p.num}.`]),...p.j.filter(e=>e[1]==='resolue'&&p.genre==='plainte').map(e=>[e[0],`Plainte ${p.num} : la compagnie indique que c’est réglé.`])].filter(e=>e[0]>depuis&&e[0]<=t).sort((a,b)=>a[0]-b[0])}if(!r||!v)return[];const x=M.vue(s,v,r,t);if(!x.t)return[];const q=x.jour.slice(8)+'/'+x.jour.slice(5,7),o=`${x.de} - ${x.a}, ${q} à ${x.heure}`,hh=z=>new Date(z+v.infos.decal*6e4).toISOString().slice(11,16);
     const T={supprime:()=>'Départ annulé : '+o+'.',retabli:()=>'Votre départ est rétabli : '+o+'.',heure:e=>`Changement d’heure : ${x.de} - ${x.a} du ${q} part à ${e[3]} au lieu de ${e[2]}.`,siege:e=>`Votre siège change : ${e[3].join(', ')} au lieu de ${e[2].join(', ')} (${o}).`,expire:()=>'Billet non payé à temps : vos places sont libérées ('+o+').',annule:e=>e[2]==='agence'?'L’agence a annulé votre réservation : '+o+'.':'',rembourse:()=>'Votre billet a été remboursé : '+o+'.',parti:()=>x.monte?'':'Votre véhicule est parti : '+o+'.'};
     const l=x.j.map(e=>[e[0],T[e[1]]?T[e[1]](e):'']),re=[];if(x.etat==='ok'&&!x.monte){re.push([x.t-3*36e5,`Votre voyage : ${o}. Soyez là à ${hh(x.t-v.infos.presentation*6e4)}, ${x.n>1?'sièges':'siège'} ${x.sieges.join(', ')}.`]);if(x.exp)re.push([x.exp-3*36e5,`Payez votre billet avant ${hh(x.exp)}, sinon vos places seront libérées (${o}).`])}
     for(const m of x.m)if(m[1])l.push([m[0],'La compagnie a répondu à votre message.']);return[...l,...re.filter(e=>e[0]>r.cree)].filter(e=>e[1]&&e[0]>depuis&&e[0]<=t).sort((a,b)=>a[0]-b[0])},
