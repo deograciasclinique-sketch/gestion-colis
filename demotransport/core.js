@@ -77,6 +77,7 @@ const Native={
   /* sans destinataire : la personne le choisit dans WhatsApp */
   partager(m){A?A.whatsapp('',m):Web.partager(m)},
   call(tel){(A||Web).call(tel)},
+  ouvrir(u){if(!/^https:\/\//.test(u))throw new Error('Adresse de paiement invalide.');if(A&&!A.ouvrir)throw new Error('Mettez l’application à jour pour payer en ligne.');(A||Web).ouvrir(u)},
   save(name,mime,text){(A||Web).save(name,mime,text)},
   buzz(){try{navigator.vibrate(80)}catch(e){}}
 };

@@ -19,6 +19,7 @@ const Web=(()=>{
   W.sms=(tel,m)=>ouvrir('sms:'+tel.replace(/[^\d+]/g,'')+(iOS?'&':'?')+'body='+encodeURIComponent(m));
   W.whatsapp=(tel,m)=>{const q='phone='+tel+'&text='+encodeURIComponent(m);iOS||android?ouvrir('whatsapp://send?'+q):window.open('https://api.whatsapp.com/send?'+q,'_blank','noopener')};
   W.partager=m=>{if(navigator.share&&(iOS||android))return navigator.share({text:m}).catch(()=>{});iOS||android?ouvrir('whatsapp://send?text='+encodeURIComponent(m)):window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(m),'_blank','noopener')};
+  W.ouvrir=u=>{const w=window.open(u,'_blank','noopener');return w};
   W.call=tel=>ouvrir('tel:'+tel.replace(/[^\d+]/g,''));
   const telecharger=(f)=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);window.nativeSaved(true)};
   /* iPhone : le fichier passe par la feuille de partage, ouverte par un appui direct. */
