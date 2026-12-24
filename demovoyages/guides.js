@@ -1,0 +1,2 @@
+'use strict';
+const GUIDES={"fr":[{"id":"debut","titre":"Bienvenue","t":0,"fin":11.53},{"id":"reserver","titre":"Réserver","t":11.53,"fin":25},{"id":"payer","titre":"Payer","t":25,"fin":45.87},{"id":"billet","titre":"Mon billet","t":45.87,"fin":61.73},{"id":"change","titre":"Si ça change","t":61.73,"fin":76},{"id":"colis","titre":"Mon colis","t":76,"fin":84.03},{"id":"plainte","titre":"Un problème","t":84.03,"fin":98.13},{"id":"partir","titre":"Avant de partir","t":98.13,"fin":114.73},{"id":"aide","titre":"Besoin d'aide","t":114.73,"fin":124.23}]};

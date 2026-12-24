@@ -31,7 +31,8 @@ function decor(){const c=MARQUE.couleur,cl=k=>mix(c,'#ffffff',k),nu=k=>mix(c,'#0
 
 const Ouverture={actif:null,
   jouer(auLancement){if(Ouverture.actif)return;let vu=true;try{vu=localStorage.getItem('presentation')==='1'}catch(e){}
-    const montrer=!auLancement||!vu,calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* avec la vidéo des voyageurs, on arrive tout de suite au bouton « Regarder et écouter » ; les agents retrouvent la présentation dans leur espace */
+    const montrer=!auLancement||(!vu&&!(typeof GUIDES!=='undefined'&&Object.keys(GUIDES).length)),calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const el=document.createElement('div');el.id='ouv';el.innerHTML=`<div class="ouv-tete"><div class="ouv-logo">${logoHTML()}</div><b></b><span></span></div>${decor()}<div class="ouv-bas"><div class="ouv-txt" aria-live="polite"></div><div class="ouv-pied"><button class="ouv-passer" data-o="fin">Passer</button><button class="ouv-suite" data-o="suite"></button></div></div>`;
     el.querySelector('.ouv-tete b').textContent=MARQUE.nom;el.querySelector('.ouv-tete span').textContent=MARQUE.slogan;document.body.appendChild(el);
     const q={};el.querySelectorAll('[data-c]').forEach(x=>q[x.dataset.c]=x);const roues=el.querySelectorAll('.ouv-roue path');
